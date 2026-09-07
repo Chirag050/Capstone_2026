@@ -1,3 +1,19 @@
+============================================================
+NOVAVOX: Adaptive Neural Environment Audio Processing System
+============================================================
+
+**Capstone Project — Thapar Institute of Engineering and Technology**
+
+.. image:: media/hardware_assembly.jpg
+   :alt: Assembled NOVAVOX Hardware
+   :align: center
+   :width: 600px
+
+Overview
+========
+Speech perception in noisy environments remains a critical challenge for individuals with hearing impairment. Conventional hearing aids predominantly rely on uniform signal amplification, enhancing both desired speech signals and ambient noise, thereby compromising speech intelligibility in dynamic settings like classrooms, workplaces, and public spaces [cite: 1, 2]. 
+
+**NOVAVOX** addresses these limitations as an adaptive neural environment audio processing system. By integrating a circular MEMS microphone array and advanced digital
 signal processing techniques, NOVAVOX employs directional beamforming to selectively enhance speech signals while suppressing peripheral noise.
 
 Key Features
