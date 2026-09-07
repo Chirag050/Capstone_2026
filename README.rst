@@ -4,7 +4,7 @@ NOVAVOX: Adaptive Neural Environment Audio Processing System
 
 **Capstone Project — Thapar Institute of Engineering and Technology**
 
-.. image:: media/hardware_assembly.jpg
+.. image:: assets/hardware_assembly.jpg
    :alt: Assembled NOVAVOX Hardware
    :align: center
    :width: 600px
@@ -40,7 +40,7 @@ The system is built using high-performance, low-latency microelectronics optimiz
 * **Power Management:** 18650 3.7V Li-ion Battery, TP4056 Charging Module, MT3608 Boost Converter (5V), and AMS1117 Voltage Regulator (3.3V) [cite: 1, 2]
 * **User Interface:** TTP223 Capacitive Touch Sensor for mode switching [cite: 1, 2]
 
-.. image:: media/block_diagram.png
+.. image:: assets/block_diagram.png
    :alt: System Block Diagram
    :align: center
    :width: 600px
