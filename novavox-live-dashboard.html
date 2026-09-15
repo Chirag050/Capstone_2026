@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaVox — Live Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #fdf1f4;
+    --bg-panel: #fffbfc;
+    --bg-panel-alt: #f7dbe3;
+    --mauve-900: #5c3a45;
+    --mauve-700: #8a5b6b;
+    --mauve-600: #9c6b7a;
+    --mauve-500: #af7d8c;
+    --mauve-300: #d3aab4;
+    --mauve-200: #e8cdd5;
+    --mauve-100: #f3e2e7;
+    --ink: #3d2530;
+    --ink-soft: #85636d;
+    --good: #6f8f6a;
+    --bad: #b96060;
+    --line: #eeccd6;
+    --shadow: 0 1px 2px rgba(92, 58, 69, 0.06), 0 8px 24px rgba(92, 58, 69, 0.07);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 12% 0%, #ffe6ec 0%, transparent 45%),
+                       radial-gradient(circle at 100% 8%, #ffeef2 0%, transparent 40%);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .mono{ font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  :focus-visible{
+    outline: 2px solid var(--mauve-700);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .wrap{
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+  }
+
+  .brand .word{
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 34px;
+    letter-spacing: -0.01em;
+    color: var(--mauve-900);
+  }
+  .brand .sub{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    max-width: 46ch;
+  }
+
+  .head-controls{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--mauve-900);
+    box-shadow: var(--shadow);
+  }
+  .status-pill .dot{
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ink-soft);
+  }
+  .status-pill .dot.on{ background: var(--good); box-shadow: 0 0 0 3px rgba(111,143,106,0.18); }
+  .status-pill .dot.err{ background: var(--bad); box-shadow: 0 0 0 3px rgba(185,96,96,0.18); }
+
+  .segmented{
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg-panel);
+    box-shadow: var(--shadow);
+  }
+  .segmented button{
+    background: transparent;
+    color: var(--ink-soft);
+    border: none;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+  }
+  .segmented button + button{ border-left: 1px solid var(--line); }
+  .segmented button.active{ background: var(--mauve-100); color: var(--mauve-900); }
+  .segmented button:disabled{ cursor: not-allowed; color: var(--mauve-200); }
+
+  .btn{
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    background: var(--mauve-700);
+    color: #fff;
+    transition: background 0.15s ease;
+  }
+  .btn:hover{ background: var(--mauve-900); }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    display: grid;
+    grid-template-columns: 300px 1fr 300px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+  .panel{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .panel + .panel{ margin-top: 18px; }
+
+  .panel h2{
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--mauve-900);
+    margin: 0 0 14px;
+    letter-spacing: 0.01em;
+  }
+  .panel p.hint{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 8px 0 0;
+    line-height: 1.5;
+  }
+
+  /* ---------- Mode buttons ---------- */
+  .modes{ display: flex; flex-direction: column; gap: 8px; }
+  .mode-btn{
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--mauve-200);
+    background: var(--bg-panel);
+    color: var(--mauve-900);
+    font-weight: 600; font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+  }
+  .mode-btn:hover:not(:disabled){ border-color: var(--mauve-500); transform: translateY(-1px); }
+  .mode-btn .tag{ font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .mode-btn.active{ background: var(--mauve-700); border-color: var(--mauve-700); color: #fff; }
+  .mode-btn.active .tag{ color: #f3dfe4; }
+  .mode-btn:disabled{ opacity: 0.5; cursor: not-allowed; }
+
+  /* ---------- Beam dial ---------- */
+  .dial-wrap{ margin-top: 18px; display: flex; flex-direction: column; align-items: center; }
+  .dial-svg{ width: 190px; height: 190px; }
+  .dial-readout{ margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--mauve-900); }
+
+  /* ---------- Readouts list ---------- */
+  .readouts{ margin-top: 6px; }
+  .readouts .row{
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 9px 0; border-bottom: 1px solid var(--mauve-100);
+  }
+  .readouts .row:last-child{ border-bottom: none; }
+  .readouts .lbl{ font-size: 11.5px; color: var(--ink-soft); font-weight: 600; letter-spacing: 0.01em; }
+  .readouts .val{ font-size: 15px; font-weight: 700; color: var(--mauve-900); }
+
+  /* ---------- Center: hero + graph ---------- */
+  .hero-row{ display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .hero-num{
+    font-family: 'Fraunces', serif; font-optical-sizing: auto; font-weight: 600;
+    font-size: 54px; color: var(--mauve-900); line-height: 1;
+  }
+  .hero-num span{ font-size: 22px; font-weight: 500; color: var(--ink-soft); }
+  .hero-label{ font-size: 13px; color: var(--ink-soft); max-width: 24ch; line-height: 1.4; }
+  .hero-delta{ margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .hero-delta .val{ color: var(--mauve-700); font-weight: 700; font-size: 15px; }
+  .hero-delta .lbl{ color: var(--ink-soft); font-size: 11.5px; }
+
+  .scope{
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--mauve-200);
+    border-radius: 12px;
+    padding: 14px 16px 12px;
+  }
+  .scope-label{ font-size: 11.5px; font-weight: 700; color: var(--mauve-900); margin-bottom: 6px; }
+  canvas{ display: block; width: 100%; height: 150px; }
+
+  .legend{ display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+  .legend span{ display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-soft); }
+  .legend i{ width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .metric-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .metric{
+    background: var(--bg-panel-alt); border: 1px solid var(--mauve-200);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .metric .m-val{ font-size: 20px; font-weight: 700; color: var(--mauve-900); font-family: 'Fraunces', serif; }
+  .metric .m-lbl{ font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  /* ---------- Mic level bars (right) ---------- */
+  .mic-card{
+    background: var(--bg-panel-alt); border: 1px solid var(--mauve-200);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .mic-card + .mic-card{ margin-top: 10px; }
+  .mic-card.loudest{ border-color: var(--mauve-700); box-shadow: 0 0 0 1px var(--mauve-700); }
+  .mic-card .head{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .mic-card .name{ font-weight: 700; font-size: 13.5px; color: var(--ink); }
+  .pill{
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em;
+    background: var(--mauve-700); color: #fff;
+    padding: 3px 7px; border-radius: 999px;
+  }
+  .bar-track{ width: 100%; height: 6px; background: var(--mauve-100); border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
+  .bar-fill{ height: 100%; background: var(--mauve-600); width: 0%; border-radius: 999px; transition: width 0.15s linear; }
+  .mic-card .rms{ font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+
+  /* ---------- Raw log ---------- */
+  .log{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px; line-height: 1.6; color: var(--ink-soft);
+    height: 130px; overflow-y: auto;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--mauve-200);
+    border-radius: 10px; padding: 10px 12px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .log .stale{ color: var(--mauve-300); }
+
+  .updated{ margin-top: 10px; font-size: 11.5px; color: var(--ink-soft); }
+
+  /* ---------- Footer component chips ---------- */
+  .components{ margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip{
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--bg-panel); border: 1px solid var(--line);
+    padding: 7px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .chip .dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+  footer{ margin-top: 6px; }
+  footer h2{ font-size: 12.5px; font-weight: 700; color: var(--mauve-900); margin: 22px 0 4px; }
+
+  .unsupported{ margin-bottom: 18px; }
+  .unsupported p{ font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.6; }
+
+  @media (prefers-reduced-motion: reduce){ * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="word">NovaVox</div>
+      <div class="sub">3-mic hearing assistant — live device monitor, wired to real USB telemetry</div>
+    </div>
+    <div class="head-controls">
+      <span class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></span>
+      <div class="segmented">
+        <button id="segUsb" class="active">USB cable</button>
+        <button id="segBt" disabled title="Chrome's Web Bluetooth API only supports BLE GATT, not the classic SPP protocol the HC-05 uses — connect over USB instead.">Bluetooth (HC-05)</button>
+      </div>
+      <button class="btn" id="connectBtn">Connect</button>
+    </div>
+  </header>
+
+  <div class="panel unsupported" id="unsupported" style="display:none;">
+    <p>This browser doesn't support the Web Serial API. Open this file in <strong>Chrome</strong> or <strong>Edge</strong> on desktop to connect to the Teensy over USB.</p>
+  </div>
+
+  <div id="app" class="grid">
+
+    <!-- LEFT: mode + dial -->
+    <div>
+      <div class="panel">
+        <h2>Listening mode</h2>
+        <div class="modes">
+          <button class="mode-btn" data-mode="0" id="modeQuiet" disabled>
+            Quiet <span class="tag">gentle amplification</span>
+          </button>
+          <button class="mode-btn" data-mode="1" id="modeNoisy" disabled>
+            Noisy <span class="tag">aggressive spatial averaging</span>
+          </button>
+          <button class="mode-btn" data-mode="2" id="modeDirectional" disabled>
+            Directional <span class="tag">beamforms toward loudest mic</span>
+          </button>
+        </div>
+
+        <div class="dial-wrap">
+          <svg class="dial-svg" viewBox="0 0 220 220" id="dialSvg">
+            <circle cx="110" cy="110" r="78" fill="none" stroke="#e8cdd5" stroke-width="1"/>
+            <line id="beamLine" x1="110" y1="110" x2="110" y2="110" stroke="#8a5b6b" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="110" cy="110" r="4" fill="#8a5b6b"/>
+            <g id="micA"><circle cx="188" cy="110" r="7" fill="#af7d8c"/><text x="188" y="96" text-anchor="middle" class="mono" fill="#85636d" font-size="11">A</text></g>
+            <g id="micB"><circle cx="71" cy="42.5" r="7" fill="#af7d8c"/><text x="71" y="30" text-anchor="middle" class="mono" fill="#85636d" font-size="11">B</text></g>
+            <g id="micC"><circle cx="71" cy="177.5" r="7" fill="#af7d8c"/><text x="71" y="197" text-anchor="middle" class="mono" fill="#85636d" font-size="11">C</text></g>
+          </svg>
+          <div class="dial-readout" id="dialReadout">Beam angle: —</div>
+        </div>
+        <p class="hint">3-mic circular array (A 0°, B 120°, C 240°). The line shows the live direction the beamformer has locked onto.</p>
+
+        <div class="readouts">
+          <div class="row"><span class="lbl">LOUDEST MIC</span><span class="val" id="loudestMic">—</span></div>
+          <div class="row"><span class="lbl">DIR. GAIN</span><span class="val" id="gainVal">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: hero + graph -->
+    <div>
+      <div class="panel">
+        <div class="hero-row">
+          <div>
+            <div class="hero-num" id="outHero">—<span>RMS</span></div>
+            <div class="hero-label">Live output level (beamformed &amp; filtered)</div>
+          </div>
+          <div class="hero-delta">
+            <span class="val" id="angleVal">—</span>
+            <span class="lbl">beam angle</span>
+          </div>
+        </div>
+
+        <div class="scope">
+          <div class="scope-label">Mic &amp; output RMS — last ~12 seconds</div>
+          <canvas id="levelChart"></canvas>
+          <div class="legend">
+            <span><i style="background:#d3aab4"></i>Mic A</span>
+            <span><i style="background:#af7d8c"></i>Mic B</span>
+            <span><i style="background:#8a5b6b"></i>Mic C</span>
+            <span><i style="background:#5c3a45"></i>Output</span>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric">
+            <div class="m-val" id="modeVal">—</div>
+            <div class="m-lbl">Current mode</div>
+          </div>
+          <div class="metric">
+            <div class="m-val" id="volVal">—</div>
+            <div class="m-lbl">Master volume</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: mic levels + log -->
+    <div>
+      <div class="panel">
+        <h2>Microphone levels</h2>
+        <div class="mic-card" id="cardA">
+          <div class="head"><span class="name">Mic A</span><span class="pill" style="display:none;">LOUDEST</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barA"></div></div>
+          <div class="rms" id="rmsA">— RMS</div>
+        </div>
+        <div class="mic-card" id="cardB">
+          <div class="head"><span class="name">Mic B</span><span class="pill" style="display:none;">LOUDEST</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barB"></div></div>
+          <div class="rms" id="rmsB">— RMS</div>
+        </div>
+        <div class="mic-card" id="cardC">
+          <div class="head"><span class="name">Mic C</span><span class="pill" style="display:none;">LOUDEST</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barC"></div></div>
+          <div class="rms" id="rmsC">— RMS</div>
+        </div>
+        <div class="updated" id="lastUpdated">Waiting for device…</div>
+      </div>
+
+      <div class="panel">
+        <h2>Raw serial — proof it's live</h2>
+        <div class="log" id="rawLog"><span class="stale">No data yet. Connect over USB — telemetry lines will stream in here exactly as the board sends them.</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <h2>Connected hardware</h2>
+    <div class="components">
+      <span class="chip"><span class="dot"></span>Teensy 4.0</span>
+      <span class="chip"><span class="dot"></span>INMP441 ×3</span>
+      <span class="chip"><span class="dot"></span>PCM5102A DAC</span>
+      <span class="chip"><span class="dot"></span>LM358 op-amp</span>
+      <span class="chip"><span class="dot"></span>TTP223 touch sensor</span>
+      <span class="chip"><span class="dot"></span>TP4056 charger</span>
+      <span class="chip"><span class="dot"></span>MT3608 boost</span>
+      <span class="chip"><span class="dot"></span>AMS1117 regulator</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  var domMap = { 0: 'A', 1: 'B', 2: 'C' };
+  var modeNames = { 0: 'Quiet', 1: 'Noisy', 2: 'Directional' };
+
+  var port = null, reader = null, writer = null;
+  var keepReading = false;
+  var lineBuffer = '';
+  var levelCeiling = 50; // adaptive scaling for bars/graph only — display scaling, never fabricated values
+
+  var series = { A: [], B: [], C: [], OUT: [] };
+  var MAX_POINTS = 120;
+
+  var statusDot = document.getElementById('statusDot');
+  var statusText = document.getElementById('statusText');
+  var connectBtn = document.getElementById('connectBtn');
+  var rawLog = document.getElementById('rawLog');
+  var lastUpdated = document.getElementById('lastUpdated');
+  var beamLine = document.getElementById('beamLine');
+  var chart = document.getElementById('levelChart');
+  var chartCtx = chart.getContext('2d');
+
+  var modeButtons = {
+    0: document.getElementById('modeQuiet'),
+    1: document.getElementById('modeNoisy'),
+    2: document.getElementById('modeDirectional')
+  };
+
+  if(!('serial' in navigator)){
+    document.getElementById('unsupported').style.display = 'block';
+    document.getElementById('app').style.opacity = '0.4';
+    document.getElementById('app').style.pointerEvents = 'none';
+    connectBtn.disabled = true;
+  }
+
+  function setStatus(state, text){
+    statusDot.className = 'dot' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
+    statusText.textContent = text;
+  }
+
+  function setConnectedUI(isConnected){
+    connectBtn.textContent = isConnected ? 'Disconnect' : 'Connect';
+    Object.values(modeButtons).forEach(function(b){ b.disabled = !isConnected; });
+  }
+
+  function appendLog(line){
+    if(rawLog.querySelector('.stale')) rawLog.innerHTML = '';
+    var div = document.createElement('div');
+    div.textContent = line;
+    rawLog.appendChild(div);
+    while(rawLog.children.length > 40) rawLog.removeChild(rawLog.firstChild);
+    rawLog.scrollTop = rawLog.scrollHeight;
+  }
+
+  function polarPoint(angleDeg, radius){
+    var rad = angleDeg * Math.PI / 180;
+    return { x: 110 + radius * Math.cos(rad), y: 110 - radius * Math.sin(rad) };
+  }
+
+  function setMicDot(id, isDominant){
+    var g = document.getElementById(id);
+    var circle = g.querySelector('circle');
+    circle.setAttribute('fill', isDominant ? '#8a5b6b' : '#af7d8c');
+    circle.setAttribute('r', isDominant ? 9 : 7);
+  }
+
+  function updateBar(barEl, value){
+    var pct = Math.max(0, Math.min(100, (value / levelCeiling) * 100));
+    barEl.style.width = pct + '%';
+  }
+
+  function fitChart(){
+    var ratio = window.devicePixelRatio || 1;
+    var w = chart.clientWidth, h = chart.clientHeight;
+    chart.width = w * ratio; chart.height = h * ratio;
+    chartCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  window.addEventListener('resize', fitChart);
+  fitChart();
+
+  function pushSeries(a, b, c, out){
+    series.A.push(a); series.B.push(b); series.C.push(c); series.OUT.push(out);
+    Object.keys(series).forEach(function(k){
+      if(series[k].length > MAX_POINTS) series[k].shift();
+    });
+    drawChart();
+  }
+
+  function drawChart(){
+    var w = chart.clientWidth, h = chart.clientHeight;
+    chartCtx.clearRect(0, 0, w, h);
+    var count = series.OUT.length;
+    if(count < 2) return;
+
+    var maxVal = 1;
+    ['A','B','C','OUT'].forEach(function(k){
+      series[k].forEach(function(v){ if(v > maxVal) maxVal = v; });
+    });
+    maxVal *= 1.15;
+
+    var colors = { A: '#d3aab4', B: '#af7d8c', C: '#8a5b6b', OUT: '#5c3a45' };
+    var widths = { A: 1.4, B: 1.4, C: 1.4, OUT: 2.2 };
+
+    ['A','B','C','OUT'].forEach(function(key){
+      var arr = series[key];
+      chartCtx.beginPath();
+      for(var i = 0; i < arr.length; i++){
+        var x = (i / (MAX_POINTS - 1)) * w;
+        var y = h - (arr[i] / maxVal) * (h - 8) - 4;
+        if(i === 0) chartCtx.moveTo(x, y); else chartCtx.lineTo(x, y);
+      }
+      chartCtx.strokeStyle = colors[key];
+      chartCtx.lineWidth = widths[key];
+      chartCtx.lineJoin = 'round';
+      chartCtx.stroke();
+    });
+  }
+
+  function handleTelemetry(fields){
+    var modeNum = parseInt(fields.MODE, 10);
+    if(!isNaN(modeNum)){
+      Object.keys(modeButtons).forEach(function(k){
+        modeButtons[k].classList.toggle('active', parseInt(k,10) === modeNum);
+      });
+      document.getElementById('modeVal').textContent = modeNames[modeNum] || '—';
+    }
+
+    var a = parseFloat(fields.A), b = parseFloat(fields.B), c = parseFloat(fields.C);
+    var out = parseFloat(fields.OUT);
+
+    var maxThisTick = Math.max(isNaN(a)?0:a, isNaN(b)?0:b, isNaN(c)?0:c, isNaN(out)?0:out, 1);
+    levelCeiling = Math.max(levelCeiling * 0.995, maxThisTick);
+
+    if(!isNaN(a)){ document.getElementById('rmsA').textContent = a.toFixed(1) + ' RMS'; updateBar(document.getElementById('barA'), a); }
+    if(!isNaN(b)){ document.getElementById('rmsB').textContent = b.toFixed(1) + ' RMS'; updateBar(document.getElementById('barB'), b); }
+    if(!isNaN(c)){ document.getElementById('rmsC').textContent = c.toFixed(1) + ' RMS'; updateBar(document.getElementById('barC'), c); }
+    if(!isNaN(out)) document.getElementById('outHero').innerHTML = out.toFixed(1) + '<span>RMS</span>';
+
+    if(!isNaN(a) && !isNaN(b) && !isNaN(c) && !isNaN(out)) pushSeries(a, b, c, out);
+
+    var dom = parseInt(fields.DOM, 10);
+    var domLetter = domMap[dom];
+    if(domLetter){
+      document.getElementById('loudestMic').textContent = 'Mic ' + domLetter;
+      ['A','B','C'].forEach(function(letter){
+        var card = document.getElementById('card' + letter);
+        var pill = card.querySelector('.pill');
+        var isDom = letter === domLetter;
+        card.classList.toggle('loudest', isDom);
+        pill.style.display = isDom ? 'inline-block' : 'none';
+      });
+      setMicDot('micA', domLetter === 'A');
+      setMicDot('micB', domLetter === 'B');
+      setMicDot('micC', domLetter === 'C');
+    }
+
+    var angle = parseFloat(fields.ANGLE);
+    if(!isNaN(angle)){
+      document.getElementById('angleVal').textContent = angle.toFixed(1) + '°';
+      document.getElementById('dialReadout').textContent = 'Beam angle: ' + angle.toFixed(1) + '°';
+      var pt = polarPoint(angle, 60);
+      beamLine.setAttribute('x2', pt.x);
+      beamLine.setAttribute('y2', pt.y);
+    }
+
+    var gain = parseFloat(fields.GAIN);
+    if(!isNaN(gain)) document.getElementById('gainVal').textContent = gain.toFixed(2) + '×';
+
+    var vol = parseFloat(fields.VOL);
+    if(!isNaN(vol)) document.getElementById('volVal').textContent = Math.round(vol) + '%';
+
+    lastUpdated.textContent = 'Last telemetry: ' + new Date().toLocaleTimeString();
+  }
+
+  function parseLine(line){
+    line = line.trim();
+    if(!line) return;
+    appendLog(line);
+    if(line.indexOf('DATA') !== 0) return;
+
+    var parts = line.split(',');
+    var fields = {};
+    for(var i = 1; i < parts.length; i++){
+      var eq = parts[i].indexOf('=');
+      if(eq === -1) continue;
+      fields[parts[i].substring(0, eq)] = parts[i].substring(eq + 1);
+    }
+    handleTelemetry(fields);
+  }
+
+  async function readLoop(){
+    var decoder = new TextDecoderStream();
+    port.readable.pipeTo(decoder.writable);
+    reader = decoder.readable.getReader();
+
+    try{
+      while(keepReading){
+        var { value, done } = await reader.read();
+        if(done) break;
+        if(value){
+          lineBuffer += value;
+          var lines = lineBuffer.split('\n');
+          lineBuffer = lines.pop();
+          lines.forEach(parseLine);
+        }
+      }
+    } catch(err){
+      appendLog('[connection lost: ' + err.message + ']');
+      await disconnect();
+    }
+  }
+
+  async function connect(){
+    try{
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+
+      writer = port.writable.getWriter();
+      keepReading = true;
+      setStatus('on', 'Connected — USB');
+      setConnectedUI(true);
+      readLoop();
+
+      navigator.serial.addEventListener('disconnect', function(e){
+        if(e.target === port) disconnect();
+      });
+    } catch(err){
+      setStatus('err', 'Connection failed');
+      appendLog('[error: ' + err.message + ']');
+    }
+  }
+
+  async function disconnect(){
+    keepReading = false;
+    try{
+      if(reader){ await reader.cancel().catch(function(){}); reader.releaseLock(); }
+      if(writer){ writer.releaseLock(); }
+      if(port){ await port.close().catch(function(){}); }
+    } catch(err){ /* already closing */ }
+    port = null; reader = null; writer = null;
+    setStatus('off', 'Not connected');
+    setConnectedUI(false);
+    Object.values(modeButtons).forEach(function(b){ b.classList.remove('active'); });
+  }
+
+  connectBtn.addEventListener('click', function(){
+    if(port) disconnect(); else connect();
+  });
+
+  Object.keys(modeButtons).forEach(function(k){
+    modeButtons[k].addEventListener('click', async function(){
+      if(!writer) return;
+      var cmd = 'MODE:' + k + '\n';
+      var encoder = new TextEncoder();
+      await writer.write(encoder.encode(cmd));
+      appendLog('> ' + cmd.trim());
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
